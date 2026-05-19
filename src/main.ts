@@ -17,8 +17,8 @@ import {
 // ============================================================
 // Application State
 // ============================================================
-let cubeState: (ColorName | null)[] = new Array(54).fill(null);
-let stateHistory = createHistory(createSolvedState());
+let cubeState: (ColorName | null)[] = createSolvedState();
+let stateHistory = createHistory();
 let selectedColor: ColorName = 'U';
 let renderer: CubeRenderer | null = null;
 let animController: AnimationController = createAnimationController();
@@ -47,6 +47,10 @@ export function initApp(): void {
   // Initialize solver in background
   initKociembaSolver().then(() => {
     updateSolveButton();
+    console.log('[App] Solver ready');
+  }).catch((err) => {
+    console.error('[App] Solver initialization failed:', err);
+    showToast('求解器初始化失败，请刷新页面重试');
   });
 
   // Set up animation controller callback
@@ -347,10 +351,9 @@ function handleRedo(): void {
 }
 
 function handleReset(): void {
-  cubeState = new Array(54).fill(null);
-  stateHistory = createHistory(createSolvedState());
-  stateHistory = { past: [], present: createSolvedState(), future: [] };
-  cubeState = new Array(54).fill(null);
+  const blankState = new Array(54).fill(null) as (ColorName | null)[];
+  cubeState = blankState;
+  stateHistory = { past: [], present: blankState, future: [] };
   animationState = null;
 
   // Reset animation
@@ -462,7 +465,7 @@ function handlePlayPause(): void {
     if (animController.moves !== solutionMoves || animController.moves.length === 0) {
       setMoves(animController, solutionMoves);
     }
-    play(animController, renderer, currentState, (newState) => {
+    play(animController, renderer, currentState, (newState, _moveIndex) => {
       animationState = newState;
       renderer?.updateColors(newState);
     });
@@ -479,7 +482,7 @@ function handleNextStep(): void {
     setMoves(animController, solutionMoves);
   }
 
-  stepForward(animController, renderer, currentState, (newState) => {
+  stepForward(animController, renderer, currentState, (newState, _moveIndex) => {
     animationState = newState;
     renderer?.updateColors(newState);
   });

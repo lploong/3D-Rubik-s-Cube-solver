@@ -9,11 +9,17 @@ let solverReady = false;
 /** Initialize the solver (pre-compute move and pruning tables) */
 export async function initKociembaSolver(): Promise<void> {
   if (solverReady) return;
-  return new Promise<void>((resolve) => {
+  return new Promise<void>((resolve, reject) => {
     setTimeout(() => {
-      initSolver();
-      solverReady = true;
-      resolve();
+      try {
+        initSolver();
+        solverReady = true;
+        console.log('[Solver] Kociemba solver initialized successfully');
+        resolve();
+      } catch (err) {
+        console.error('[Solver] Failed to initialize:', err);
+        reject(err);
+      }
     }, 50);
   });
 }
@@ -70,13 +76,29 @@ export function validateCube(state: CubeState): { valid: boolean; errors: string
     }
   }
 
-  // Use library verify
+  // Use library verify for comprehensive validation
   try {
     const cubeStr = stateToSolverString(state);
     const cube = Cube.fromString(cubeStr);
     const verifyResult = cube.verify();
     if (verifyResult !== true) {
-      errors.push(typeof verifyResult === 'string' ? verifyResult : '魔方状态不合法');
+      if (typeof verifyResult === 'string') {
+        // Translate common error messages
+        const msg = verifyResult;
+        if (msg.includes('Duplicate corner')) {
+          errors.push('角块冲突：存在重复的角块');
+        } else if (msg.includes('Duplicate edge')) {
+          errors.push('棱块冲突：存在重复的棱块');
+        } else if (msg.includes('corner')) {
+          errors.push('角块不合法：' + msg);
+        } else if (msg.includes('edge')) {
+          errors.push('棱块不合法：' + msg);
+        } else {
+          errors.push('魔方状态不合法：' + msg);
+        }
+      } else {
+        errors.push('魔方状态不合法');
+      }
     }
   } catch {
     errors.push('魔方状态不合法：无法解析');
@@ -90,22 +112,34 @@ export function validateCube(state: CubeState): { valid: boolean; errors: string
  * Returns array of Move strings or null if unsolvable
  */
 export function solveCube(state: CubeState): Move[] | null {
-  if (!solverReady) return null;
+  if (!solverReady) {
+    console.error('[Solver] solveCube called before solver initialized');
+    return null;
+  }
 
   try {
     const cubeStr = stateToSolverString(state);
+    console.log('[Solver] Solving state:', cubeStr);
     const cube = Cube.fromString(cubeStr);
+
+    // Verify the cube is valid before attempting to solve
+    const verifyResult = cube.verify();
+    if (verifyResult !== true) {
+      console.log('[Solver] Cube verification failed:', verifyResult);
+      return null;
+    }
 
     // Check if already solved
     if (cube.isSolved()) return [];
 
     const solution = libSolve(cube, 22);
+    console.log('[Solver] Solution:', solution);
     if (!solution) return null;
 
     // Parse solution string into Move array
     return parseMoveString(solution);
-  } catch {
-    console.error('Solver error');
+  } catch (err) {
+    console.error('[Solver] Error during solve:', err);
     return null;
   }
 }

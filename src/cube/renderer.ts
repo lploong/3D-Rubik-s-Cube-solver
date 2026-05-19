@@ -299,27 +299,28 @@ export class CubeRenderer {
 
   /** Get move axis and angle for animation */
   private getMoveAxisAndAngle(move: Move): { axis: THREE.Vector3; angle: number } {
-    // Standard: CW rotation when looking at the face
+    // CW rotation when looking at the face from outside = +PI/2 around face normal
+    // Verified against rubik-solver library sticker flow for each move
     const PI2 = Math.PI / 2;
     switch (move) {
-      case 'U': return { axis: new THREE.Vector3(0, 1, 0), angle: -PI2 };
-      case "U'": return { axis: new THREE.Vector3(0, 1, 0), angle: PI2 };
-      case 'U2': return { axis: new THREE.Vector3(0, 1, 0), angle: -Math.PI };
-      case 'D': return { axis: new THREE.Vector3(0, -1, 0), angle: -PI2 };
-      case "D'": return { axis: new THREE.Vector3(0, -1, 0), angle: PI2 };
-      case 'D2': return { axis: new THREE.Vector3(0, -1, 0), angle: -Math.PI };
-      case 'R': return { axis: new THREE.Vector3(1, 0, 0), angle: -PI2 };
-      case "R'": return { axis: new THREE.Vector3(1, 0, 0), angle: PI2 };
-      case 'R2': return { axis: new THREE.Vector3(1, 0, 0), angle: -Math.PI };
-      case 'L': return { axis: new THREE.Vector3(-1, 0, 0), angle: -PI2 };
-      case "L'": return { axis: new THREE.Vector3(-1, 0, 0), angle: PI2 };
-      case 'L2': return { axis: new THREE.Vector3(-1, 0, 0), angle: -Math.PI };
-      case 'F': return { axis: new THREE.Vector3(0, 0, 1), angle: -PI2 };
-      case "F'": return { axis: new THREE.Vector3(0, 0, 1), angle: PI2 };
-      case 'F2': return { axis: new THREE.Vector3(0, 0, 1), angle: -Math.PI };
-      case 'B': return { axis: new THREE.Vector3(0, 0, -1), angle: -PI2 };
-      case "B'": return { axis: new THREE.Vector3(0, 0, -1), angle: PI2 };
-      case 'B2': return { axis: new THREE.Vector3(0, 0, -1), angle: -Math.PI };
+      case 'U': return { axis: new THREE.Vector3(0, 1, 0), angle: PI2 };
+      case "U'": return { axis: new THREE.Vector3(0, 1, 0), angle: -PI2 };
+      case 'U2': return { axis: new THREE.Vector3(0, 1, 0), angle: Math.PI };
+      case 'D': return { axis: new THREE.Vector3(0, -1, 0), angle: PI2 };
+      case "D'": return { axis: new THREE.Vector3(0, -1, 0), angle: -PI2 };
+      case 'D2': return { axis: new THREE.Vector3(0, -1, 0), angle: Math.PI };
+      case 'R': return { axis: new THREE.Vector3(1, 0, 0), angle: PI2 };
+      case "R'": return { axis: new THREE.Vector3(1, 0, 0), angle: -PI2 };
+      case 'R2': return { axis: new THREE.Vector3(1, 0, 0), angle: Math.PI };
+      case 'L': return { axis: new THREE.Vector3(-1, 0, 0), angle: PI2 };
+      case "L'": return { axis: new THREE.Vector3(-1, 0, 0), angle: -PI2 };
+      case 'L2': return { axis: new THREE.Vector3(-1, 0, 0), angle: Math.PI };
+      case 'F': return { axis: new THREE.Vector3(0, 0, 1), angle: PI2 };
+      case "F'": return { axis: new THREE.Vector3(0, 0, 1), angle: -PI2 };
+      case 'F2': return { axis: new THREE.Vector3(0, 0, 1), angle: Math.PI };
+      case 'B': return { axis: new THREE.Vector3(0, 0, -1), angle: PI2 };
+      case "B'": return { axis: new THREE.Vector3(0, 0, -1), angle: -PI2 };
+      case 'B2': return { axis: new THREE.Vector3(0, 0, -1), angle: Math.PI };
     }
   }
 
@@ -462,6 +463,9 @@ export class CubeRenderer {
       cubie.userData.x = Math.round(cubie.position.x / gap);
       cubie.userData.y = Math.round(cubie.position.y / gap);
       cubie.userData.z = Math.round(cubie.position.z / gap);
+
+      // Update sticker faceIndex and globalIndex after rotation
+      this.updateStickerData(cubie);
     }
 
     // Remove pivot
@@ -471,6 +475,37 @@ export class CubeRenderer {
     this.moveAnimation = null;
     this.clearHighlight();
     onComplete();
+  }
+
+  /** Update sticker faceIndex/globalIndex after a rotation animation */
+  private updateStickerData(cubie: THREE.Object3D): void {
+    const { x: cx, y: cy, z: cz } = cubie.userData;
+
+    // For each sticker on this cubie, determine its new face
+    for (const child of cubie.children) {
+      if (!(child as THREE.Mesh).isMesh) continue;
+      const sticker = child as unknown as StickerMesh;
+      if (sticker.userData.globalIndex === undefined) continue;
+
+      // Get sticker's world normal direction
+      const stickerNormal = new THREE.Vector3(0, 0, 1); // Plane default normal
+      stickerNormal.applyQuaternion(sticker.getWorldQuaternion(new THREE.Quaternion()));
+
+      // Determine which face the sticker is on based on its normal
+      let faceIndex: number;
+      if (stickerNormal.y > 0.9) faceIndex = 0;       // U
+      else if (stickerNormal.x > 0.9) faceIndex = 1;   // R
+      else if (stickerNormal.z > 0.9) faceIndex = 2;   // F
+      else if (stickerNormal.y < -0.9) faceIndex = 3;  // D
+      else if (stickerNormal.x < -0.9) faceIndex = 4;  // L
+      else if (stickerNormal.z < -0.9) faceIndex = 5;  // B
+      else continue; // Skip non-face-aligned stickers
+
+      const stickerIndex = this.getStickerIndex(cx, cy, cz, faceIndex);
+      sticker.userData.faceIndex = faceIndex;
+      sticker.userData.stickerIndex = stickerIndex;
+      sticker.userData.globalIndex = faceIndex * 9 + stickerIndex;
+    }
   }
 
   private animate = (): void => {

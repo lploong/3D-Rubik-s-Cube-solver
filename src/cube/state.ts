@@ -3,13 +3,13 @@ import type { CubeState, FaceName, ColorName } from './constants';
 import { createSolvedState, FACE_INDEX } from './constants';
 
 export interface CubeStateHistory {
-  past: CubeState[];
-  present: CubeState;
-  future: CubeState[];
+  past: (ColorName | null)[][];
+  present: (ColorName | null)[];
+  future: (ColorName | null)[][];
 }
 
 /** Create initial cube state history */
-export function createHistory(initialState: CubeState = createSolvedState()): CubeStateHistory {
+export function createHistory(initialState: (ColorName | null)[] = createSolvedState()): CubeStateHistory {
   return {
     past: [],
     present: [...initialState],
