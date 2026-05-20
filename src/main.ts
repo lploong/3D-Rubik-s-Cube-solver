@@ -465,7 +465,7 @@ function handlePlayPause(): void {
     if (animController.moves !== solutionMoves || animController.moves.length === 0) {
       setMoves(animController, solutionMoves);
     }
-    play(animController, renderer, currentState, (newState, _moveIndex) => {
+    play(animController, renderer, currentState, (newState) => {
       animationState = newState;
       renderer?.updateColors(newState);
     });
@@ -482,7 +482,7 @@ function handleNextStep(): void {
     setMoves(animController, solutionMoves);
   }
 
-  stepForward(animController, renderer, currentState, (newState, _moveIndex) => {
+  stepForward(animController, renderer, currentState, (newState) => {
     animationState = newState;
     renderer?.updateColors(newState);
   });
@@ -652,6 +652,28 @@ function hideValidation(): void {
   if (section) section.style.display = 'none';
 }
 
+/**
+ * Net display permutation maps: state index -> net display position.
+ * The 2D net unfolds the cube so adjacent faces share edges visually.
+ * This requires reordering stickers so the net orientation matches
+ * what the user sees on the 3D model from outside each face.
+ *
+ * U: vertical flip   (front edge z=1 should be at bottom of net, touching F)
+ * R: horizontal flip (front edge z=1 should be at left of net, touching F)
+ * F: identity        (standard orientation, no flip)
+ * D: vertical flip   (front edge z=1 should be at top of net, touching F)
+ * L: horizontal flip (front edge z=1 should be at right of net, touching F)
+ * B: identity        (unfolded to the right of R, x=1 on left)
+ */
+const NET_PERMUTATIONS: Record<FaceName, number[]> = {
+  U: [6, 7, 8, 3, 4, 5, 0, 1, 2],
+  R: [2, 1, 0, 5, 4, 3, 8, 7, 6],
+  F: [0, 1, 2, 3, 4, 5, 6, 7, 8],
+  D: [6, 7, 8, 3, 4, 5, 0, 1, 2],
+  L: [2, 1, 0, 5, 4, 3, 8, 7, 6],
+  B: [0, 1, 2, 3, 4, 5, 6, 7, 8],
+};
+
 function updateNetDisplay(): void {
   const container = document.getElementById('net-display');
   if (!container) return;
@@ -670,13 +692,15 @@ function updateNetDisplay(): void {
       if (face) {
         const faceIdx = faces.indexOf(face);
         const stickers = cubeState.slice(faceIdx * 9, faceIdx * 9 + 9);
+        const perm = NET_PERMUTATIONS[face];
         html += `<div class="net-face" data-face="${face}">`;
         html += `<div class="net-face-label">${FACE_LABELS[face]}</div>`;
         html += '<div class="net-stickers">';
         for (let i = 0; i < 9; i++) {
-          const color = stickers[i];
+          const stateIdx = perm[i];
+          const color = stickers[stateIdx];
           const bg = color ? FACE_COLORS[color] : '#333';
-          html += `<div class="net-sticker" data-index="${faceIdx * 9 + i}" style="background-color:${bg}"></div>`;
+          html += `<div class="net-sticker" data-index="${faceIdx * 9 + stateIdx}" style="background-color:${bg}"></div>`;
         }
         html += '</div></div>';
       } else {
