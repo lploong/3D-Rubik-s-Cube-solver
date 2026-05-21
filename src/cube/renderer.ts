@@ -214,27 +214,27 @@ export class CubeRenderer {
 
   /** Get sticker index (0-8) within a face based on cubie position */
   private getStickerIndex(cx: number, cy: number, cz: number, faceIndex: number): number {
-    // Row-major order on each face (as seen from outside)
-    // Face U (top, looking down): row = -z+1, col = x+1
-    // Face D (bottom, looking up): row = z+1, col = x+1
-    // Face R (right, looking left): row = -y+1, col = z+1
-    // Face L (left, looking right): row = -y+1, col = -z+1
-    // Face F (front, looking back): row = -y+1, col = x+1
-    // Face B (back, looking front): row = -y+1, col = -x+1
+    // Row-major order matching rubik-solver library convention:
+    // Face U: row = cz+1 (front z=1 at bottom row 2), col = cx+1
+    // Face R: row = 1-cy, col = 1-cz (front z=1 at left col 0)
+    // Face F: row = 1-cy, col = cx+1
+    // Face D: row = 1-cz (front z=1 at top row 0), col = cx+1
+    // Face L: row = 1-cy, col = cz+1 (front z=1 at right col 2)
+    // Face B: row = 1-cy, col = 1-cx
 
     let row: number, col: number;
     switch (faceIndex) {
-      case 0: // U - looking down from above
-        row = 1 - cz; col = cx + 1; break;
-      case 1: // R - looking from the right
-        row = 1 - cy; col = cz + 1; break;
-      case 2: // F - looking from the front
-        row = 1 - cy; col = cx + 1; break;
-      case 3: // D - looking from below
+      case 0: // U - library: front(z=1)=row2, back(z=-1)=row0
         row = cz + 1; col = cx + 1; break;
-      case 4: // L - looking from the left
+      case 1: // R - library: front(z=1)=col0, back(z=-1)=col2
         row = 1 - cy; col = 1 - cz; break;
-      case 5: // B - looking from behind
+      case 2: // F - standard orientation
+        row = 1 - cy; col = cx + 1; break;
+      case 3: // D - library: front(z=1)=row0, back(z=-1)=row2
+        row = 1 - cz; col = cx + 1; break;
+      case 4: // L - library: front(z=1)=col2, back(z=-1)=col0
+        row = 1 - cy; col = cz + 1; break;
+      case 5: // B - standard orientation
         row = 1 - cy; col = 1 - cx; break;
       default:
         row = 0; col = 0;
