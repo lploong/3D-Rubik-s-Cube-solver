@@ -299,27 +299,29 @@ export class CubeRenderer {
 
   /** Get move axis and angle for animation */
   private getMoveAxisAndAngle(move: Move): { axis: THREE.Vector3; angle: number } {
-    // CW rotation when looking at the face from outside = +PI/2 around face normal
-    // Verified against rubik-solver library sticker flow for each move
+    // All CW moves use -PI/2 around the face's outward normal axis.
+    // Verified: library's physical sticker flow matches R_x(-PI/2) for R,
+    // R_y(-PI/2) for U, R_z(-PI/2) for F, etc.
+    // CCW moves invert the angle. Double moves use PI.
     const PI2 = Math.PI / 2;
     switch (move) {
-      case 'U': return { axis: new THREE.Vector3(0, 1, 0), angle: PI2 };
-      case "U'": return { axis: new THREE.Vector3(0, 1, 0), angle: -PI2 };
+      case 'U': return { axis: new THREE.Vector3(0, 1, 0), angle: -PI2 };
+      case "U'": return { axis: new THREE.Vector3(0, 1, 0), angle: PI2 };
       case 'U2': return { axis: new THREE.Vector3(0, 1, 0), angle: Math.PI };
-      case 'D': return { axis: new THREE.Vector3(0, -1, 0), angle: PI2 };
-      case "D'": return { axis: new THREE.Vector3(0, -1, 0), angle: -PI2 };
+      case 'D': return { axis: new THREE.Vector3(0, -1, 0), angle: -PI2 };
+      case "D'": return { axis: new THREE.Vector3(0, -1, 0), angle: PI2 };
       case 'D2': return { axis: new THREE.Vector3(0, -1, 0), angle: Math.PI };
-      case 'R': return { axis: new THREE.Vector3(1, 0, 0), angle: PI2 };
-      case "R'": return { axis: new THREE.Vector3(1, 0, 0), angle: -PI2 };
+      case 'R': return { axis: new THREE.Vector3(1, 0, 0), angle: -PI2 };
+      case "R'": return { axis: new THREE.Vector3(1, 0, 0), angle: PI2 };
       case 'R2': return { axis: new THREE.Vector3(1, 0, 0), angle: Math.PI };
-      case 'L': return { axis: new THREE.Vector3(-1, 0, 0), angle: PI2 };
-      case "L'": return { axis: new THREE.Vector3(-1, 0, 0), angle: -PI2 };
+      case 'L': return { axis: new THREE.Vector3(-1, 0, 0), angle: -PI2 };
+      case "L'": return { axis: new THREE.Vector3(-1, 0, 0), angle: PI2 };
       case 'L2': return { axis: new THREE.Vector3(-1, 0, 0), angle: Math.PI };
-      case 'F': return { axis: new THREE.Vector3(0, 0, 1), angle: PI2 };
-      case "F'": return { axis: new THREE.Vector3(0, 0, 1), angle: -PI2 };
+      case 'F': return { axis: new THREE.Vector3(0, 0, 1), angle: -PI2 };
+      case "F'": return { axis: new THREE.Vector3(0, 0, 1), angle: PI2 };
       case 'F2': return { axis: new THREE.Vector3(0, 0, 1), angle: Math.PI };
-      case 'B': return { axis: new THREE.Vector3(0, 0, -1), angle: PI2 };
-      case "B'": return { axis: new THREE.Vector3(0, 0, -1), angle: -PI2 };
+      case 'B': return { axis: new THREE.Vector3(0, 0, -1), angle: -PI2 };
+      case "B'": return { axis: new THREE.Vector3(0, 0, -1), angle: PI2 };
       case 'B2': return { axis: new THREE.Vector3(0, 0, -1), angle: Math.PI };
     }
   }
