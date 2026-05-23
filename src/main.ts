@@ -10,7 +10,7 @@ import {
 } from './cube/state';
 import {
   createAnimationController, setMoves, play, pause,
-  stepForward, resetAnimation, setSpeed,
+  stepForward, stepBackward, jumpToStep, resetAnimation, setSpeed,
   type AnimationController, type PlaybackState
 } from './cube/animator';
 
@@ -161,6 +161,9 @@ function buildAppHTML(): string {
             <div class="animation-progress" id="animation-progress">
               步骤 <span id="current-step">0</span>/<span id="total-steps">0</span>
             </div>
+            <div class="step-slider-container">
+              <input type="range" id="step-slider" min="-1" max="-1" value="-1" step="1" class="step-slider">
+            </div>
             <div class="animation-controls">
               <button class="btn btn-icon" id="btn-anim-reset" title="重置动画">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><path d="M3 12a9 9 0 109-9M3 12V3m0 9h9"/></svg>
@@ -255,11 +258,29 @@ function attachEventListeners(): void {
     document.getElementById('speed-value')!.textContent = speed.toFixed(speed % 1 === 0 ? 0 : 1) + 'x';
   });
 
+  // Step progress slider
+  document.getElementById('step-slider')?.addEventListener('input', (e) => {
+    const targetIndex = parseInt((e.target as HTMLInputElement).value);
+    handleStepSliderChange(targetIndex);
+  });
+
   // Keyboard shortcuts
   document.addEventListener('keydown', (e) => {
+    // Ignore if user is typing in an input
+    if ((e.target as HTMLElement).tagName === 'INPUT' || (e.target as HTMLElement).tagName === 'TEXTAREA') return;
+
     if (e.ctrlKey || e.metaKey) {
       if (e.key === 'z') { e.preventDefault(); handleUndo(); }
       if (e.key === 'y') { e.preventDefault(); handleRedo(); }
+      return;
+    }
+
+    // Animation keyboard shortcuts (only when solution exists)
+    if (solutionMoves.length > 0) {
+      if (e.key === 'ArrowLeft') { e.preventDefault(); handlePrevStep(); }
+      if (e.key === 'ArrowRight') { e.preventDefault(); handleNextStep(); }
+      if (e.key === ' ') { e.preventDefault(); handlePlayPause(); }
+      if (e.key === 'r' || e.key === 'R') { e.preventDefault(); handleResetAnimation(); }
     }
   });
 }
@@ -465,9 +486,10 @@ function handlePlayPause(): void {
     if (animController.moves !== solutionMoves || animController.moves.length === 0) {
       setMoves(animController, solutionMoves);
     }
-    play(animController, renderer, currentState, (newState) => {
+    play(animController, renderer, currentState, (newState, moveIndex) => {
       animationState = newState;
       renderer?.updateColors(newState);
+      updateAnimationUI(animController.playbackState, moveIndex);
     });
   } else if (animController.playbackState === 'playing') {
     pause(animController);
@@ -476,40 +498,74 @@ function handlePlayPause(): void {
 
 function handleNextStep(): void {
   if (!renderer) return;
+
+  // Pause if currently playing
+  if (animController.playbackState === 'playing') {
+    pause(animController);
+  }
+
   const currentState = animationState || (toSolverState(cubeState) || createSolvedState());
 
   if (animController.moves.length === 0) {
     setMoves(animController, solutionMoves);
   }
 
-  stepForward(animController, renderer, currentState, (newState) => {
+  if (animController.currentIndex === -1) {
+    animationState = currentState;
+    renderer.updateColors(currentState);
+  }
+
+  stepForward(animController, renderer, currentState, (newState, moveIndex) => {
     animationState = newState;
     renderer?.updateColors(newState);
+    updateAnimationUI('paused', moveIndex);
   });
 }
 
 function handlePrevStep(): void {
-  // Step backward is complex - we need to replay from beginning
-  // For simplicity, we reset and replay up to the previous step
+  if (!renderer) return;
   if (animController.currentIndex <= 0) return;
 
-  const targetIndex = animController.currentIndex - 1;
+  // Pause if currently playing
+  if (animController.playbackState === 'playing') {
+    pause(animController);
+  }
+
+  const currentState = animationState || (toSolverState(cubeState) || createSolvedState());
+
+  if (animController.moves.length === 0) {
+    setMoves(animController, solutionMoves);
+  }
+
+  stepBackward(animController, renderer, currentState, (newState, moveIndex) => {
+    animationState = newState;
+    renderer?.updateColors(newState);
+    updateAnimationUI('paused', moveIndex);
+  });
+}
+
+function handleStepSliderChange(targetIndex: number): void {
+  if (!renderer) return;
+  if (solutionMoves.length === 0) return;
+
+  // Pause if currently playing
+  if (animController.playbackState === 'playing') {
+    pause(animController);
+  }
+
   const originalState = toSolverState(cubeState) || createSolvedState();
 
-  // Reset animation
-  resetAnimation(animController);
-  animationState = null;
-
   // Apply moves up to targetIndex
-  let currentState = [...originalState];
+  let newState = [...originalState] as CubeState;
   for (let i = 0; i <= targetIndex; i++) {
-    currentState = applyMoveToStateSimple(currentState, solutionMoves[i]);
+    newState = applyMoveToStateSimple(newState, solutionMoves[i]);
   }
 
   animController.currentIndex = targetIndex;
-  animationState = currentState;
-  renderer?.updateColors(currentState);
-  updateAnimationUI('paused', targetIndex);
+  animController.playbackState = targetIndex < 0 ? 'idle' : 'paused';
+  animationState = targetIndex < 0 ? null : newState;
+  renderer.updateColors(targetIndex < 0 ? originalState : newState);
+  updateAnimationUI(targetIndex < 0 ? 'idle' : 'paused', targetIndex);
 }
 
 function handleResetAnimation(): void {
@@ -518,6 +574,7 @@ function handleResetAnimation(): void {
   const originalState = toSolverState(cubeState) || createSolvedState();
   renderer?.updateColors(originalState);
   updateAnimationUI('idle', -1);
+  updateStepSlider();
 }
 
 // Simple move application using the solver library
@@ -593,6 +650,14 @@ function showSolutionSection(moves: Move[]): void {
 
   const currentStep = document.getElementById('current-step');
   if (currentStep) currentStep.textContent = '0';
+
+  // Initialize step slider
+  const slider = document.getElementById('step-slider') as HTMLInputElement;
+  if (slider) {
+    slider.min = '-1';
+    slider.max = String(moves.length - 1);
+    slider.value = '-1';
+  }
 }
 
 function hideSolutionSection(): void {
@@ -618,7 +683,13 @@ function updateAnimationUI(state: PlaybackState, index: number): void {
   }
 
   if (currentStep) {
-    currentStep.textContent = String(index + 1);
+    currentStep.textContent = index >= 0 ? String(index + 1) : '0';
+  }
+
+  // Sync step slider
+  const slider = document.getElementById('step-slider') as HTMLInputElement;
+  if (slider) {
+    slider.value = String(index);
   }
 
   // Highlight current move in formula
@@ -635,6 +706,13 @@ function updateAnimationUI(state: PlaybackState, index: number): void {
     } else {
       moveDisplay.textContent = '';
     }
+  }
+}
+
+function updateStepSlider(): void {
+  const slider = document.getElementById('step-slider') as HTMLInputElement;
+  if (slider) {
+    slider.value = String(animController.currentIndex);
   }
 }
 
