@@ -78,6 +78,81 @@ let paintMode = false;
 let selectedColor: string = 'U';
 let tab3x3: HTMLButtonElement;
 let tab2x2: HTMLButtonElement;
+let netContainer: HTMLDivElement;
+
+// ─── Net (unfolded cube) rendering ──────────────────
+function renderNet(): void {
+  const container = document.getElementById('net-container');
+  if (!container) return;
+
+  const is3x3 = cubeMode === '3x3';
+  const state = is3x3 ? history3.present : history2.present;
+  const colors = is3x3 ? FACE_COLORS : FACE_COLORS_2;
+  const perFace = is3x3 ? 9 : 4;
+  const n = is3x3 ? 3 : 2;
+
+  // Layout:       U
+  //             L F R B
+  //               D
+  // Face order in CubeState: U=0, R=1, F=2, D=3, L=4, B=5
+  const faceLabels = ['U', 'R', 'F', 'D', 'L', 'B'];
+  const facePositions: { face: number; col: number; row: number }[] = [
+    { face: 0, col: 1, row: 0 }, // U
+    { face: 4, col: 0, row: 1 }, // L
+    { face: 2, col: 1, row: 1 }, // F
+    { face: 1, col: 2, row: 1 }, // R
+    { face: 5, col: 3, row: 1 }, // B
+    { face: 3, col: 1, row: 2 }, // D
+  ];
+
+  const cellSize = is3x3 ? '1.4rem' : '1.8rem';
+  const gap = '1px';
+
+  let html = `<div class="net-grid" style="display:grid; grid-template-columns:repeat(${n * 4}, ${cellSize}); grid-template-rows:repeat(${n * 3}, ${cellSize}); gap:${gap}; justify-content:center;">`;
+
+  for (let gridRow = 0; gridRow < 3 * n; gridRow++) {
+    for (let gridCol = 0; gridCol < 4 * n; gridCol++) {
+      const faceRow = Math.floor(gridRow / n);
+      const faceCol = Math.floor(gridCol / n);
+      const innerRow = gridRow % n;
+      const innerCol = gridCol % n;
+
+      const fp = facePositions.find(p => p.row === faceRow && p.col === faceCol);
+
+      if (fp) {
+        const faceIdx = fp.face;
+        const stickerIdx = innerRow * n + innerCol;
+        const globalIdx = faceIdx * perFace + stickerIdx;
+        const colorName = state[globalIdx];
+        const color = colors[colorName as keyof typeof colors] || '#333';
+        // Show face label on center cell
+        const isCenter = is3x3 ? (innerRow === 1 && innerCol === 1) : false;
+        const label = isCenter ? faceLabels[faceIdx] : '';
+        const labelColor = colorName === 'U' ? '#333' : '#fff';
+        html += `<div class="net-cell" data-idx="${globalIdx}" style="background:${color};border-radius:2px;${isCenter ? `display:flex;align-items:center;justify-content:center;font-size:0.6rem;font-weight:700;color:${labelColor};opacity:0.8;` : ''}">${label}</div>`;
+      } else {
+        html += `<div class="net-cell net-empty"></div>`;
+      }
+    }
+  }
+
+  html += '</div>';
+  container.innerHTML = html;
+
+  // Click handler for paint mode
+  if (paintMode) {
+    container.querySelectorAll('.net-cell[data-idx]').forEach(cell => {
+      cell.addEventListener('click', () => {
+        const idx = Number((cell as HTMLElement).dataset.idx);
+        if (is3x3) {
+          handleStickerClick3(idx);
+        } else {
+          handleStickerClick2(idx);
+        }
+      });
+    });
+  }
+}
 
 // ─── Build UI ────────────────────────────────────────
 function buildUI() {
@@ -107,6 +182,7 @@ function buildUI() {
             <div id="canvas-3x3" style="width:100%;height:100%"></div>
             <div id="canvas-2x2" style="width:100%;height:100%;display:none"></div>
           </div>
+          <div class="net-container" id="net-container"></div>
           <div class="cube-actions">
             <button class="btn btn-primary btn-lg" id="solve-btn">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
@@ -209,6 +285,7 @@ function buildUI() {
   scrambleDisplay = document.getElementById('scramble-display') as HTMLDivElement;
   tab3x3 = document.getElementById('tab-3x3') as HTMLButtonElement;
   tab2x2 = document.getElementById('tab-2x2') as HTMLButtonElement;
+  netContainer = document.getElementById('net-container') as HTMLDivElement;
 
   buildColorPalette();
   bindEvents();
@@ -746,12 +823,16 @@ function updateUI() {
   } else if (animCtrl.playbackState === 'paused') {
     statusEl.textContent = `已暂停 (${animCtrl.currentIndex + 1}/${animCtrl.moves.length})`;
   }
+
+  // Update net display
+  renderNet();
 }
 
 // ─── App init ────────────────────────────────────────
 export function initApp() {
   buildUI();
   initRenderer3();
+  updateUI();
 
   // Initialize 3x3 solver
   initKociembaSolver().then(() => {

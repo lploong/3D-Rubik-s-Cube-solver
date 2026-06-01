@@ -167,13 +167,57 @@ body {
   border: 1px solid var(--border-color);
   overflow: hidden;
   position: relative;
-  min-height: 380px;
+  min-height: 320px;
+  max-height: 500px;
   box-shadow: var(--cube-shadow);
 }
 
 .cube-viewport canvas {
   width: 100% !important;
   height: 100% !important;
+}
+
+/* ============================================================
+   Net (Unfolded Cube) Display
+   ============================================================ */
+.net-container {
+  display: flex;
+  justify-content: center;
+  padding: 0.5rem 0;
+}
+
+.net-grid {
+  display: grid;
+  gap: 1px;
+}
+
+.net-cell {
+  border-radius: 2px;
+  min-width: 1.4rem;
+  min-height: 1.4rem;
+  transition: background-color 0.15s ease;
+}
+
+.net-cell.net-empty {
+  background: transparent;
+}
+
+.net-cell[data-idx] {
+  cursor: pointer;
+}
+
+.net-cell[data-idx]:hover {
+  filter: brightness(1.2);
+  outline: 1px solid var(--accent);
+  outline-offset: -1px;
+  z-index: 1;
+}
+
+@media (max-width: 900px) {
+  .net-cell {
+    min-width: 1.1rem;
+    min-height: 1.1rem;
+  }
 }
 
 /* ============================================================

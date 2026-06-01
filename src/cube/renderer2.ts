@@ -4,12 +4,12 @@ import { type FaceName2, FACE_COLORS_2, type Move2 } from './constants2';
 
 /** Internal black body color for cubies */
 const INTERNAL_COLOR = 0x111111;
-/** Gap between cubies */
-const GAP = 1.05;
-/** Cubie body size */
-const CUBIE_SIZE = 0.95;
+/** Gap between cubies (same as 3x3) */
+const GAP = 1.02;
+/** Cubie body size (slightly smaller than 3x3 proportionally) */
+const CUBIE_SIZE = 0.92;
 /** Sticker size (slightly smaller than face) */
-const STICKER_SIZE = 0.78;
+const STICKER_SIZE = 0.80;
 
 export type StickerClickCallback = (faceIndex: number, globalIndex: number) => void;
 export type AnimationCompleteCallback = () => void;
