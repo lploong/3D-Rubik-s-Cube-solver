@@ -404,13 +404,7 @@ function handleSolve3() {
 
   solveOriginalState3 = [...history3.present] as CubeState;
   updateUI();
-  statusEl.textContent = `找到解法: ${moves.length} 步`;
-
-  play(animController3, renderer3!, solverState, (newState: CubeState, _moveIndex: number) => {
-    history3 = pushState(history3, newState);
-    renderer3!.updateColors(newState);
-    updateUI();
-  });
+  statusEl.textContent = `找到解法: ${moves.length} 步，点击播放查看`;
 }
 
 function handleSolve2() {
@@ -447,13 +441,7 @@ function handleSolve2() {
 
   solveOriginalState2 = [...state] as CubeState2;
   updateUI();
-  statusEl.textContent = `找到解法: ${moves.length} 步`;
-
-  play2(animController2, renderer2!, state, (newState: CubeState2, _moveIndex: number) => {
-    history2 = pushState2(history2, newState);
-    renderer2!.updateColors(newState);
-    updateUI();
-  });
+  statusEl.textContent = `找到解法: ${moves.length} 步，点击播放查看`;
 }
 
 // ─── Scramble ────────────────────────────────────────
