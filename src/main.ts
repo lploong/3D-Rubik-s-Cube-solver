@@ -73,12 +73,29 @@ let moveListEl: HTMLDivElement;
 let statusEl: HTMLDivElement;
 let moveCountEl: HTMLSpanElement;
 let scrambleDisplay: HTMLDivElement;
-
-let paintMode = false;
-let selectedColor: string = 'U';
 let tab3x3: HTMLButtonElement;
 let tab2x2: HTMLButtonElement;
 let netContainer: HTMLDivElement;
+
+let paintMode = false;
+let selectedColor: string = 'U';
+
+// ─── SVG Icons ───────────────────────────────────────
+const icons = {
+  cube: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="8" height="8" rx="1"/><rect x="14" y="2" width="8" height="8" rx="1"/><rect x="2" y="14" width="8" height="8" rx="1"/><rect x="14" y="14" width="8" height="8" rx="1"/></svg>`,
+  play: `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21 6 3"/></svg>`,
+  pause: `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="3" width="4" height="18" rx="1"/><rect x="15" y="3" width="4" height="18" rx="1"/></svg>`,
+  prev: `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="19 20 9 12 19 4 19 20"/><rect x="5" y="4" width="3" height="16" rx="1"/></svg>`,
+  next: `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 4 15 12 5 20 5 4"/><rect x="16" y="4" width="3" height="16" rx="1"/></svg>`,
+  undo: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>`,
+  redo: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.13-9.36L23 10"/></svg>`,
+  shuffle: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 3h5v5"/><path d="M4 20L21 3"/><path d="M21 16v5h-5"/><path d="M15 15l6 6"/><path d="M4 4l5 5"/></svg>`,
+  reset: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.13-9.36L23 10"/></svg>`,
+  paint: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>`,
+  solve: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>`,
+  speed: `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`,
+  list: `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>`,
+};
 
 // ─── Net (unfolded cube) rendering ──────────────────
 function renderNet(): void {
@@ -94,8 +111,6 @@ function renderNet(): void {
   // Layout:       U
   //             L F R B
   //               D
-  // Face order in CubeState: U=0, R=1, F=2, D=3, L=4, B=5
-  const faceLabels = ['U', 'R', 'F', 'D', 'L', 'B'];
   const facePositions: { face: number; col: number; row: number }[] = [
     { face: 0, col: 1, row: 0 }, // U
     { face: 4, col: 0, row: 1 }, // L
@@ -105,10 +120,9 @@ function renderNet(): void {
     { face: 3, col: 1, row: 2 }, // D
   ];
 
-  const cellSize = is3x3 ? '1.4rem' : '1.8rem';
-  const gap = '1px';
+  const cellSize = is3x3 ? '1.3rem' : '1.65rem';
 
-  let html = `<div class="net-grid" style="display:grid; grid-template-columns:repeat(${n * 4}, ${cellSize}); grid-template-rows:repeat(${n * 3}, ${cellSize}); gap:${gap}; justify-content:center;">`;
+  let html = `<div class="net-grid" style="display:grid; grid-template-columns:repeat(${n * 4}, ${cellSize}); grid-template-rows:repeat(${n * 3}, ${cellSize}); gap:1px; justify-content:center;">`;
 
   for (let gridRow = 0; gridRow < 3 * n; gridRow++) {
     for (let gridCol = 0; gridCol < 4 * n; gridCol++) {
@@ -124,12 +138,8 @@ function renderNet(): void {
         const stickerIdx = innerRow * n + innerCol;
         const globalIdx = faceIdx * perFace + stickerIdx;
         const colorName = state[globalIdx];
-        const color = colors[colorName as keyof typeof colors] || '#333';
-        // Show face label on center cell
-        const isCenter = is3x3 ? (innerRow === 1 && innerCol === 1) : false;
-        const label = isCenter ? faceLabels[faceIdx] : '';
-        const labelColor = colorName === 'U' ? '#333' : '#fff';
-        html += `<div class="net-cell" data-idx="${globalIdx}" style="background:${color};border-radius:2px;${isCenter ? `display:flex;align-items:center;justify-content:center;font-size:0.6rem;font-weight:700;color:${labelColor};opacity:0.8;` : ''}">${label}</div>`;
+        const color = colorName ? (colors[colorName as keyof typeof colors] || '#333') : '#222';
+        html += `<div class="net-cell" data-idx="${globalIdx}" style="background:${color};"></div>`;
       } else {
         html += `<div class="net-cell net-empty"></div>`;
       }
@@ -141,6 +151,7 @@ function renderNet(): void {
 
   // Click handler for paint mode
   if (paintMode) {
+    container.classList.add('paint-active');
     container.querySelectorAll('.net-cell[data-idx]').forEach(cell => {
       cell.addEventListener('click', () => {
         const idx = Number((cell as HTMLElement).dataset.idx);
@@ -151,6 +162,8 @@ function renderNet(): void {
         }
       });
     });
+  } else {
+    container.classList.remove('paint-active');
   }
 }
 
@@ -162,19 +175,17 @@ function buildUI() {
     <div class="app-container">
       <header class="app-header">
         <h1 class="app-title">
-          <svg class="title-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="2" y="2" width="8" height="8" rx="1"/><rect x="14" y="2" width="8" height="8" rx="1"/>
-            <rect x="2" y="14" width="8" height="8" rx="1"/><rect x="14" y="14" width="8" height="8" rx="1"/>
-          </svg>
+          ${icons.cube}
           Rubik's Cube Solver
         </h1>
-        <p class="app-subtitle">Kociemba Two-Phase Algorithm</p>
+        <div style="display:flex;align-items:center;gap:0.75rem;">
+          <span class="app-subtitle">Kociemba Two-Phase</span>
+          <div class="mode-tabs">
+            <button class="mode-tab active" id="tab-3x3">3×3</button>
+            <button class="mode-tab" id="tab-2x2">2×2</button>
+          </div>
+        </div>
       </header>
-
-      <div class="mode-tabs">
-        <button class="mode-tab active" id="tab-3x3">3×3</button>
-        <button class="mode-tab" id="tab-2x2">2×2</button>
-      </div>
 
       <div class="app-content">
         <div class="cube-panel">
@@ -185,16 +196,20 @@ function buildUI() {
           <div class="net-container" id="net-container"></div>
           <div class="cube-actions">
             <button class="btn btn-primary btn-lg" id="solve-btn">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              ${icons.solve}
               求解
             </button>
-            <button class="btn btn-secondary" id="scramble-btn">打乱</button>
-            <button class="btn btn-secondary" id="reset-btn">重置</button>
-            <button class="btn btn-secondary" id="undo-btn" disabled>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+            <button class="btn btn-secondary" id="scramble-btn">${icons.shuffle} 打乱</button>
+            <button class="btn btn-secondary" id="reset-btn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+              重置
             </button>
-            <button class="btn btn-secondary" id="redo-btn" disabled>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.13-9.36L23 10"/></svg>
+            <div style="flex:1"></div>
+            <button class="btn btn-icon btn-secondary" id="undo-btn" disabled title="撤销 (Ctrl+Z)">
+              ${icons.undo}
+            </button>
+            <button class="btn btn-icon btn-secondary" id="redo-btn" disabled title="重做 (Ctrl+Y)">
+              ${icons.redo}
             </button>
           </div>
         </div>
@@ -202,7 +217,7 @@ function buildUI() {
         <div class="control-panel">
           <div class="panel-section">
             <div class="section-title">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
               状态
             </div>
             <div class="status" id="status">就绪</div>
@@ -210,7 +225,7 @@ function buildUI() {
 
           <div class="panel-section" id="scramble-section" style="display:none">
             <div class="section-title">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 3h5v5"/><path d="M4 20L21 3"/><path d="M21 16v5h-5"/><path d="M15 15l6 6"/><path d="M4 4l5 5"/></svg>
+              ${icons.shuffle}
               打乱序列
             </div>
             <div class="scramble-display" id="scramble-display">-</div>
@@ -218,34 +233,35 @@ function buildUI() {
 
           <div class="panel-section">
             <div class="section-title">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+              ${icons.paint}
               手动上色
             </div>
-            <button class="btn btn-secondary" id="paint-btn" style="width:100%;margin-bottom:0.5rem">上色模式</button>
+            <button class="btn btn-secondary" id="paint-btn" style="width:100%;margin-bottom:0.4rem">上色模式</button>
             <div class="color-palette" id="color-palette" style="display:none"></div>
           </div>
 
           <div class="panel-section">
             <div class="section-title">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-              求解动画
+              ${icons.solve}
+              复原动画
               <span class="move-count-badge" id="move-count" style="display:none">0 步</span>
             </div>
             <div class="animation-controls">
-              <button class="btn btn-icon btn-secondary" id="prev-btn" disabled>
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="19 20 9 12 19 4 19 20"/><line x1="5" y1="19" x2="5" y2="5"/></svg>
+              <button class="btn btn-icon btn-secondary" id="prev-btn" disabled title="上一步 (←)">
+                ${icons.prev}
               </button>
-              <button class="btn btn-icon btn-play" id="play-btn" disabled>
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              <button class="btn btn-icon btn-play" id="play-btn" disabled title="播放/暂停 (Space)">
+                ${icons.play}
               </button>
-              <button class="btn btn-icon btn-secondary" id="next-btn" disabled>
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg>
+              <button class="btn btn-icon btn-secondary" id="next-btn" disabled title="下一步 (→)">
+                ${icons.next}
               </button>
             </div>
             <div class="step-slider-container" id="step-slider-container" style="display:none">
               <input type="range" class="step-slider" id="step-slider" min="-1" max="-1" value="-1">
             </div>
             <div class="speed-control">
+              ${icons.speed}
               <span>速度</span>
               <input type="range" class="speed-slider" id="speed-slider" min="0.25" max="3" step="0.25" value="1">
               <span class="speed-value" id="speed-label">1.0x</span>
@@ -254,10 +270,15 @@ function buildUI() {
 
           <div class="panel-section">
             <div class="section-title">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+              ${icons.list}
               移动列表
             </div>
             <div class="move-list" id="move-list">-</div>
+            <div class="keyboard-hint">
+              <span><kbd>Space</kbd> 播放</span>
+              <span><kbd>←</kbd><kbd>→</kbd> 步进</span>
+              <span><kbd>R</kbd> 重置</span>
+            </div>
           </div>
         </div>
       </div>
@@ -444,31 +465,31 @@ function handleSolve() {
 
 function handleSolve3() {
   if (!solverReady) {
-    statusEl.textContent = '求解器未就绪，请稍候...';
+    setStatus('求解器未就绪，请稍候...', 'warn');
     return;
   }
 
   const state = history3.present;
   const solverState = toSolverState(state);
   if (!solverState) {
-    statusEl.textContent = '状态无效: 无法转换';
+    setStatus('状态无效: 无法转换', 'error');
     return;
   }
   const validation = validateCube(solverState);
   if (!validation.valid) {
-    statusEl.textContent = '状态无效: ' + validation.errors.join(', ');
+    setStatus('状态无效: ' + validation.errors.join(', '), 'error');
     return;
   }
 
   const solvedState = createSolvedState();
   if (state.every((c, i) => c === solvedState[i])) {
-    statusEl.textContent = '已经是还原状态';
+    setStatus('已经是还原状态', 'success');
     return;
   }
 
   const moves = solveCube(solverState);
   if (!moves) {
-    statusEl.textContent = '无法求解';
+    setStatus('无法求解', 'error');
     return;
   }
 
@@ -480,32 +501,32 @@ function handleSolve3() {
   };
 
   solveOriginalState3 = [...history3.present] as CubeState;
+  setStatus(`找到解法: ${moves.length} 步，点击播放查看`, 'success');
   updateUI();
-  statusEl.textContent = `找到解法: ${moves.length} 步，点击播放查看`;
 }
 
 function handleSolve2() {
   const nullableState = history2.present;
   if (nullableState.some(c => c === null)) {
-    statusEl.textContent = '请先为所有贴纸上色';
+    setStatus('请先为所有贴纸上色', 'error');
     return;
   }
   const state = nullableState as CubeState2;
   const validation = validateCube2(state);
   if (!validation.valid) {
-    statusEl.textContent = '状态无效: ' + validation.errors.join(', ');
+    setStatus('状态无效: ' + validation.errors.join(', '), 'error');
     return;
   }
 
   const solvedState = createSolvedState2();
   if (state.every((c, i) => c === solvedState[i])) {
-    statusEl.textContent = '已经是还原状态';
+    setStatus('已经是还原状态', 'success');
     return;
   }
 
   const moves = solveCube2(state);
   if (!moves) {
-    statusEl.textContent = '无法求解';
+    setStatus('无法求解', 'error');
     return;
   }
 
@@ -517,8 +538,14 @@ function handleSolve2() {
   };
 
   solveOriginalState2 = [...state] as CubeState2;
+  setStatus(`找到解法: ${moves.length} 步，点击播放查看`, 'success');
   updateUI();
-  statusEl.textContent = `找到解法: ${moves.length} 步，点击播放查看`;
+}
+
+// ─── Status helper ───────────────────────────────────
+function setStatus(text: string, type: 'default' | 'success' | 'error' | 'warn' = 'default') {
+  statusEl.textContent = text;
+  statusEl.className = 'status' + (type !== 'default' ? ` status-${type}` : '');
 }
 
 // ─── Scramble ────────────────────────────────────────
@@ -555,7 +582,7 @@ function handleScramble3() {
   history3 = createHistory(state);
   renderer3!.updateColors(state);
   animController3 = createAnimationController();
-  statusEl.textContent = '已打乱';
+  setStatus('已打乱');
   showScramble(moves.join(' '));
   updateUI();
 }
@@ -585,7 +612,7 @@ function handleScramble2() {
   history2 = createHistory2(state);
   renderer2!.updateColors(state);
   animController2 = createAnimationController2();
-  statusEl.textContent = '已打乱';
+  setStatus('已打乱');
   showScramble(moves.join(' '));
   updateUI();
 }
@@ -601,7 +628,7 @@ function handleReset() {
     renderer2!.updateColors(history2.present);
     animController2 = createAnimationController2();
   }
-  statusEl.textContent = '已重置';
+  setStatus('已重置');
   hideScramble();
   updateUI();
 }
@@ -647,6 +674,7 @@ function togglePaintMode() {
   paintBtn.textContent = paintMode ? '退出上色' : '上色模式';
   paintBtn.classList.toggle('btn-active', paintMode);
   (document.getElementById('color-palette')!).style.display = paintMode ? '' : 'none';
+  updateUI();
 }
 
 // ─── Scramble Display ────────────────────────────────
@@ -786,13 +814,11 @@ function updateUI() {
   prevBtn.disabled = !hasMoves || animCtrl.currentIndex < 0;
   nextBtn.disabled = !hasMoves || animCtrl.currentIndex >= animCtrl.moves.length - 1;
 
-  // Play button text & icon
+  // Play button icon
   if (animCtrl.playbackState === 'playing') {
-    playBtn.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>`;
-  } else if (animCtrl.playbackState === 'paused') {
-    playBtn.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>`;
+    playBtn.innerHTML = icons.pause;
   } else {
-    playBtn.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>`;
+    playBtn.innerHTML = icons.play;
   }
 
   // Step slider
@@ -814,14 +840,14 @@ function updateUI() {
     }).join(' ');
     moveListEl.innerHTML = movesHtml;
   } else {
-    moveListEl.innerHTML = '-';
+    moveListEl.innerHTML = '<span style="color:var(--text-muted);font-size:0.78rem;">尚无解法</span>';
   }
 
   // Status
   if (animCtrl.playbackState === 'playing') {
-    statusEl.textContent = `播放中... (${animCtrl.currentIndex + 1}/${animCtrl.moves.length})`;
+    setStatus(`播放中... (${animCtrl.currentIndex + 1}/${animCtrl.moves.length})`);
   } else if (animCtrl.playbackState === 'paused') {
-    statusEl.textContent = `已暂停 (${animCtrl.currentIndex + 1}/${animCtrl.moves.length})`;
+    setStatus(`已暂停 (${animCtrl.currentIndex + 1}/${animCtrl.moves.length})`);
   }
 
   // Update net display
@@ -838,10 +864,10 @@ export function initApp() {
   initKociembaSolver().then(() => {
     solverReady = true;
     console.log('[App] 3x3 Solver ready');
-    statusEl.textContent = '就绪';
+    setStatus('就绪', 'success');
   });
 
-  statusEl.textContent = '3x3 求解器初始化中...';
+  setStatus('3x3 求解器初始化中...', 'warn');
 }
 
 // Auto-start
