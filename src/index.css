@@ -3,6 +3,7 @@
 @tailwind utilities;
 
 /* ============================================================
+<<<<<<< HEAD
    CSS Variables - Dark Theme (csTimer-inspired)
    ============================================================ */
 :root {
@@ -45,10 +46,43 @@ body {
   background: var(--bg-base);
   color: var(--text-primary);
   font-family: var(--font-sans);
+=======
+   CSS Variables - Dark Theme
+   ============================================================ */
+:root {
+  --bg-primary: #0f0f14;
+  --bg-secondary: #1a1a24;
+  --bg-tertiary: #22222e;
+  --bg-card: #1e1e2a;
+  --border-color: #2a2a3a;
+  --text-primary: #e8e8f0;
+  --text-secondary: #9898b0;
+  --text-muted: #686880;
+  --accent: #6366f1;
+  --accent-hover: #818cf8;
+  --accent-dim: #4f46e5;
+  --danger: #ef4444;
+  --danger-hover: #f87171;
+  --success: #22c55e;
+  --warning: #f59e0b;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+>>>>>>> ed7811f2276925dc1af3a8cb24be514ab1c40ea0
   overflow-x: hidden;
   min-height: 100vh;
 }
 
+<<<<<<< HEAD
 #app { min-height: 100vh; }
 
 /* ============================================================
@@ -88,10 +122,42 @@ body {
 .title-icon {
   width: 20px;
   height: 20px;
+=======
+/* ============================================================
+   App Layout
+   ============================================================ */
+.app-container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 1rem;
+  min-height: 100vh;
+}
+
+.app-header {
+  text-align: center;
+  padding: 1rem 0 1.5rem;
+}
+
+.app-title {
+  font-size: 1.75rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  color: var(--text-primary);
+  margin-bottom: 0.25rem;
+}
+
+.title-icon {
+  width: 28px;
+  height: 28px;
+>>>>>>> ed7811f2276925dc1af3a8cb24be514ab1c40ea0
   color: var(--accent);
 }
 
 .app-subtitle {
+<<<<<<< HEAD
   font-size: 0.72rem;
   color: var(--text-muted);
   letter-spacing: 0.06em;
@@ -136,28 +202,53 @@ body {
   display: flex;
   gap: 1rem;
   flex: 1;
+=======
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+  letter-spacing: 0.05em;
+}
+
+.app-content {
+  display: flex;
+  gap: 1.5rem;
+>>>>>>> ed7811f2276925dc1af3a8cb24be514ab1c40ea0
   align-items: flex-start;
 }
 
 @media (max-width: 900px) {
+<<<<<<< HEAD
   .app-content { flex-direction: column; }
   .control-panel { width: 100% !important; }
 }
 
 /* ============================================================
    Cube Panel (Left) - 3D View + Net + Actions
+=======
+  .app-content {
+    flex-direction: column;
+  }
+}
+
+/* ============================================================
+   Cube Panel (Left)
+>>>>>>> ed7811f2276925dc1af3a8cb24be514ab1c40ea0
    ============================================================ */
 .cube-panel {
   flex: 1;
   min-width: 0;
   display: flex;
   flex-direction: column;
+<<<<<<< HEAD
   gap: 0.6rem;
+=======
+  gap: 1rem;
+>>>>>>> ed7811f2276925dc1af3a8cb24be514ab1c40ea0
 }
 
 .cube-viewport {
   width: 100%;
   aspect-ratio: 4/3;
+<<<<<<< HEAD
   background: var(--bg-surface);
   border-radius: var(--radius-xl);
   border: 1px solid var(--border-default);
@@ -166,6 +257,14 @@ body {
   min-height: 280px;
   max-height: 480px;
   box-shadow: var(--shadow-lg);
+=======
+  background: var(--bg-secondary);
+  border-radius: 12px;
+  border: 1px solid var(--border-color);
+  overflow: hidden;
+  position: relative;
+  min-height: 350px;
+>>>>>>> ed7811f2276925dc1af3a8cb24be514ab1c40ea0
 }
 
 .cube-viewport canvas {
@@ -173,6 +272,7 @@ body {
   height: 100% !important;
 }
 
+<<<<<<< HEAD
 /* ─── Net (Unfolded Cube) ───────────────────────────── */
 .net-container {
   display: flex;
@@ -397,10 +497,13 @@ body {
   box-shadow: 0 0 16px rgba(56, 139, 253, 0.3);
 }
 
+=======
+>>>>>>> ed7811f2276925dc1af3a8cb24be514ab1c40ea0
 /* ============================================================
    Color Palette
    ============================================================ */
 .color-palette {
+<<<<<<< HEAD
   display: flex;
   gap: 0.35rem;
   align-items: center;
@@ -414,16 +517,51 @@ body {
   border: 2px solid transparent;
   cursor: pointer;
   transition: all var(--transition-fast);
+=======
+  background: var(--bg-card);
+  border-radius: 10px;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--border-color);
+}
+
+.palette-label {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  margin-bottom: 0.5rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.palette-colors {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.color-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  border: 3px solid transparent;
+  cursor: pointer;
+  transition: all 0.15s ease;
+>>>>>>> ed7811f2276925dc1af3a8cb24be514ab1c40ea0
   position: relative;
 }
 
 .color-btn:hover {
+<<<<<<< HEAD
   transform: scale(1.15);
   box-shadow: 0 0 8px rgba(255, 255, 255, 0.1);
+=======
+  transform: scale(1.1);
+  box-shadow: 0 0 12px rgba(255, 255, 255, 0.15);
+>>>>>>> ed7811f2276925dc1af3a8cb24be514ab1c40ea0
 }
 
 .color-btn.active {
   border-color: var(--accent);
+<<<<<<< HEAD
   box-shadow: 0 0 0 3px var(--accent-bg), 0 0 12px rgba(88, 166, 255, 0.25);
   transform: scale(1.15);
 }
@@ -531,10 +669,151 @@ body {
   font-family: var(--font-mono);
   font-weight: 600;
   font-size: 0.72rem;
+=======
+  box-shadow: 0 0 0 2px var(--accent), 0 0 12px rgba(99, 102, 241, 0.4);
+  transform: scale(1.1);
+}
+
+/* ============================================================
+   Action Buttons
+   ============================================================ */
+.action-buttons {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 0.85rem;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  cursor: pointer;
+  border: 1px solid var(--border-color);
+  background: var(--bg-card);
+  color: var(--text-primary);
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+
+.btn:hover:not(:disabled) {
+  background: var(--bg-tertiary);
+  border-color: var(--accent);
+}
+
+.btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.btn-secondary {
+  background: var(--bg-tertiary);
+  border-color: var(--border-color);
+  color: var(--text-secondary);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background: var(--bg-secondary);
+  border-color: var(--text-secondary);
+  color: var(--text-primary);
+}
+
+.btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: white;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+.btn-lg {
+  padding: 0.75rem 1.25rem;
+  font-size: 0.95rem;
+  gap: 0.6rem;
+}
+
+.btn-danger {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.btn-danger:hover:not(:disabled) {
+  background: rgba(239, 68, 68, 0.15);
+  border-color: var(--danger-hover);
+}
+
+.btn-icon {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+}
+
+.btn-play {
+  width: 48px;
+  height: 48px;
+  background: var(--accent);
+  border-color: var(--accent);
+  color: white;
+}
+
+.btn-play:hover:not(:disabled) {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+/* ============================================================
+   Control Panel (Right)
+   ============================================================ */
+.control-panel {
+  width: 360px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+@media (max-width: 900px) {
+  .control-panel {
+    width: 100%;
+  }
+}
+
+.panel-section {
+  background: var(--bg-card);
+  border-radius: 10px;
+  padding: 1rem;
+  border: 1px solid var(--border-color);
+}
+
+.section-title {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-bottom: 0.75rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.section-title svg {
+>>>>>>> ed7811f2276925dc1af3a8cb24be514ab1c40ea0
   color: var(--accent);
 }
 
 /* ============================================================
+<<<<<<< HEAD
    Move List
    ============================================================ */
 .move-list {
@@ -573,6 +852,24 @@ body {
 
 /* ============================================================
    Solution Display (unused legacy)
+=======
+   Solve Section
+   ============================================================ */
+.btn-solve {
+  width: 100%;
+  justify-content: center;
+}
+
+.sticker-progress {
+  margin-top: 0.5rem;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+/* ============================================================
+   Solution Display
+>>>>>>> ed7811f2276925dc1af3a8cb24be514ab1c40ea0
    ============================================================ */
 .solution-info {
   display: flex;
@@ -593,6 +890,7 @@ body {
   align-items: center;
   gap: 0.3rem;
   padding: 0.3rem 0.6rem;
+<<<<<<< HEAD
   border-radius: var(--radius-sm);
   background: var(--bg-overlay);
   border: 1px solid var(--border-default);
@@ -604,6 +902,19 @@ body {
 
 .btn-copy:hover {
   background: var(--bg-hover);
+=======
+  border-radius: 6px;
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-color);
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.btn-copy:hover {
+  background: var(--bg-secondary);
+>>>>>>> ed7811f2276925dc1af3a8cb24be514ab1c40ea0
   color: var(--text-primary);
   border-color: var(--accent);
 }
@@ -614,10 +925,160 @@ body {
   gap: 0.35rem;
 }
 
+<<<<<<< HEAD
+=======
+.move-tag {
+  display: inline-block;
+  padding: 0.25rem 0.55rem;
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-color);
+  border-radius: 5px;
+  font-family: 'JetBrains Mono', 'Fira Code', monospace;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  transition: all 0.2s ease;
+}
+
+.move-tag.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: white;
+  box-shadow: 0 0 8px rgba(99, 102, 241, 0.4);
+  transform: scale(1.1);
+}
+
+/* ============================================================
+   Animation Controls
+   ============================================================ */
+.animation-progress {
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  margin-bottom: 0.5rem;
+}
+
+/* Step slider */
+.step-slider-container {
+  padding: 0 4px;
+  margin-bottom: 0.75rem;
+}
+
+.step-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  border-radius: 3px;
+  background: #2a2a3a;
+  outline: none;
+  cursor: pointer;
+}
+
+.step-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #6366f1;
+  cursor: pointer;
+  border: 2px solid #818cf8;
+  transition: transform 0.15s ease;
+}
+
+.step-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.2);
+}
+
+.step-slider::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #6366f1;
+  cursor: pointer;
+  border: 2px solid #818cf8;
+}
+
+.step-slider::-moz-range-track {
+  height: 6px;
+  border-radius: 3px;
+  background: #2a2a3a;
+}
+
+.animation-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.speed-control {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.speed-label {
+  white-space: nowrap;
+}
+
+.speed-slider {
+  flex: 1;
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  background: var(--bg-tertiary);
+  border-radius: 2px;
+  outline: none;
+}
+
+.speed-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--accent);
+  cursor: pointer;
+  border: 2px solid var(--bg-card);
+}
+
+.speed-slider::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--accent);
+  cursor: pointer;
+  border: 2px solid var(--bg-card);
+}
+
+.speed-value {
+  min-width: 2.5rem;
+  text-align: right;
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.current-move-display {
+  text-align: center;
+  font-size: 1.1rem;
+  font-weight: 700;
+  font-family: 'JetBrains Mono', monospace;
+  color: var(--accent);
+  min-height: 1.5rem;
+}
+
+>>>>>>> ed7811f2276925dc1af3a8cb24be514ab1c40ea0
 /* ============================================================
    Validation Errors
    ============================================================ */
 .validation-errors {
+<<<<<<< HEAD
   background: rgba(248, 81, 73, 0.08);
   border: 1px solid rgba(248, 81, 73, 0.25);
   border-radius: var(--radius-md);
@@ -628,6 +1089,74 @@ body {
   font-size: 0.78rem;
   color: var(--danger);
   padding: 0.15rem 0;
+=======
+  background: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  border-radius: 8px;
+  padding: 0.75rem;
+}
+
+.error-item {
+  font-size: 0.8rem;
+  color: var(--danger);
+  padding: 0.2rem 0;
+}
+
+/* ============================================================
+   Net Display
+   ============================================================ */
+.net-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  align-items: center;
+}
+
+.net-row {
+  display: flex;
+  gap: 2px;
+}
+
+.net-face {
+  background: var(--bg-tertiary);
+  border-radius: 6px;
+  padding: 4px;
+  border: 1px solid var(--border-color);
+}
+
+.net-face-empty {
+  width: 80px;
+  height: 86px;
+}
+
+.net-face-label {
+  font-size: 0.6rem;
+  color: var(--text-muted);
+  text-align: center;
+  margin-bottom: 2px;
+  font-weight: 500;
+}
+
+.net-stickers {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+}
+
+.net-sticker {
+  width: 24px;
+  height: 24px;
+  border-radius: 3px;
+  cursor: pointer;
+  transition: all 0.1s ease;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.net-sticker:hover {
+  transform: scale(1.15);
+  z-index: 1;
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.2);
+>>>>>>> ed7811f2276925dc1af3a8cb24be514ab1c40ea0
 }
 
 /* ============================================================
@@ -638,6 +1167,7 @@ body {
   bottom: 2rem;
   left: 50%;
   transform: translateX(-50%) translateY(100px);
+<<<<<<< HEAD
   background: var(--bg-elevated);
   color: var(--text-primary);
   padding: 0.65rem 1.25rem;
@@ -645,6 +1175,15 @@ body {
   font-size: 0.82rem;
   box-shadow: var(--shadow-lg);
   border: 1px solid var(--border-default);
+=======
+  background: var(--bg-card);
+  color: var(--text-primary);
+  padding: 0.75rem 1.5rem;
+  border-radius: 10px;
+  font-size: 0.875rem;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4);
+  border: 1px solid var(--border-color);
+>>>>>>> ed7811f2276925dc1af3a8cb24be514ab1c40ea0
   transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   z-index: 1000;
   pointer-events: none;
@@ -657,6 +1196,7 @@ body {
 }
 
 /* ============================================================
+<<<<<<< HEAD
    Scrollbar
    ============================================================ */
 ::-webkit-scrollbar { width: 5px; }
@@ -697,4 +1237,34 @@ body {
   padding: 0 0.3rem;
   font-family: var(--font-mono);
   font-size: 0.6rem;
+=======
+   Animations
+   ============================================================ */
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.spin {
+  animation: spin 1s linear infinite;
+}
+
+/* ============================================================
+   Scrollbar
+   ============================================================ */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-primary);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-color);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-secondary);
+>>>>>>> ed7811f2276925dc1af3a8cb24be514ab1c40ea0
 }

@@ -4,7 +4,11 @@ set -Eeuo pipefail
 
 PORT=5000
 COZE_WORKSPACE_PATH="${COZE_WORKSPACE_PATH:-$(pwd)}"
+<<<<<<< HEAD
 DEPLOY_RUN_PORT="${DEPLOY_RUN_PORT:-${PORT}}"
+=======
+DEPLOY_RUN_PORT=5000
+>>>>>>> ed7811f2276925dc1af3a8cb24be514ab1c40ea0
 
 
 cd "${COZE_WORKSPACE_PATH}"
@@ -31,4 +35,8 @@ echo "Clearing port ${PORT} before start."
 kill_port_if_listening
 echo "Starting express + Vite dev server on port ${PORT}..."
 
+<<<<<<< HEAD
 PORT=${DEPLOY_RUN_PORT} pnpm tsx watch server/server.ts
+=======
+PORT=$PORT pnpm tsx watch server/server.ts
+>>>>>>> ed7811f2276925dc1af3a8cb24be514ab1c40ea0

@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # projects
 
 这是一个基于 Express + Vite + TypeScript + Tailwind CSS 的全栈 Web 应用项目，由扣子编程 CLI 创建。
@@ -416,3 +417,24 @@ const pool = new Pool({ connectionString: process.env.DATABASE_URL });
 2. 将整个项目上传到服务器
 3. 运行 `pnpm install --prod`
 4. 运行 `coze start` 启动服务
+=======
+# Rubik's Cube Solver
+
+一个 3D 魔方最少步骤复原网站，基于 Kociemba 两阶段算法实现求解。
+
+## 功能
+
+- **3D 魔方渲染** — Three.js 构建，支持鼠标拖拽旋转视角
+- **手动上色** — 点击贴纸切换颜色，自由设置魔方状态
+- **一键求解** — Kociemba 算法计算最少步骤复原方案
+- **复原动画** — 播放/暂停/单步/调速，直观展示复原过程
+- **撤销/重做** — 历史栈管理，随时回退操作
+
+## 在线体验
+
+https://lploong.github.io/3D-Rubik-s-Cube-solver/
+
+## 技术栈
+
+Vite 7 + TypeScript + Three.js + Express + Tailwind CSS + rubik-solver
+>>>>>>> ed7811f2276925dc1af3a8cb24be514ab1c40ea0

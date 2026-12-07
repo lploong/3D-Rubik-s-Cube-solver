@@ -16,7 +16,10 @@
     "@supabase/supabase-js": "2.95.3",
     "dotenv": "^17.2.3",
     "express": "^4.21.2",
+<<<<<<< HEAD
     "pocketcube": "^1.2.0",
+=======
+>>>>>>> ed7811f2276925dc1af3a8cb24be514ab1c40ea0
     "rubik-solver": "^0.1.2",
     "three": "^0.184.0"
   },

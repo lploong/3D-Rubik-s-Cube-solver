@@ -71,6 +71,7 @@ export function redo(history: CubeStateHistory): CubeStateHistory {
   };
 }
 
+<<<<<<< HEAD
 /** Push a new state onto the history stack */
 export function pushState(history: CubeStateHistory, newState: (ColorName | null)[]): CubeStateHistory {
   return {
@@ -80,6 +81,8 @@ export function pushState(history: CubeStateHistory, newState: (ColorName | null
   };
 }
 
+=======
+>>>>>>> ed7811f2276925dc1af3a8cb24be514ab1c40ea0
 /** Check if undo is available */
 export function canUndo(history: CubeStateHistory): boolean {
   return history.past.length > 0;
